@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmojiSlots DX-9000 — 3-Reel Arcade Slot Machine</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-mood="idle" data-crt="off">
+  <!-- Ambient Neon Room Lighting & Retro Perspective Grid -->
+  <div class="arcade-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-left"></div>
+    <div class="ambient-orb ambient-orb-right"></div>
+    <div class="ambient-floor-grid"></div>
+  </div>
+
+  <!-- Full-Screen 60fps Particle, Emoji Fountain & Floating Combat Text Layer -->
+  <canvas id="vfx-canvas" class="vfx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Optional Toggleable CRT Scanline & Phosphor Overlay -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Achievement Toast Notifications -->
+  <aside id="toast-rack" class="toast-rack" aria-live="polite" aria-label="Achievements"></aside>
+
+  <!-- Main Arcade Cabinet Stage -->
+  <main class="arcade-stage">
+    <div class="cabinet-assembly">
+      <section id="cabinet" class="arcade-cabinet" data-mood="idle" aria-label="EmojiSlots DX-9000 Arcade Cabinet">
+
+        <!-- TOP MARQUEE CROWN WITH 3-PHASE CHASING BULBS -->
+        <header class="marquee-crown">
+          <div class="marquee-rail marquee-rail-top" aria-hidden="true">
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-a"></span>
+          </div>
+
+          <div class="marquee-body">
+            <div class="marquee-side-rail" aria-hidden="true">
+              <span class="bulb bulb-b"></span>
+              <span class="bulb bulb-c"></span>
+            </div>
+
+            <div class="marquee-sign">
+              <div class="marquee-kicker">EST. 1989 &bull; AKIHABARA &times; VEGAS</div>
+              <h1 class="marquee-title">
+                <span class="title-main">EMOJISLOTS</span>
+                <span class="title-badge">DX-9000</span>
+              </h1>
+              <div class="marquee-sub">
+                <span>&#9733; 3-REEL CHAOS ENGINE</span>
+                <span class="sub-dot">&bull;</span>
+                <span>10 CREDITS / SPIN &#9733;</span>
+              </div>
+            </div>
+
+            <div class="marquee-side-rail" aria-hidden="true">
+              <span class="bulb bulb-b"></span>
+              <span class="bulb bulb-c"></span>
+            </div>
+          </div>
+
+          <div class="marquee-rail marquee-rail-bottom" aria-hidden="true">
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-c"></span>
+            <span class="bulb bulb-b"></span>
+            <span class="bulb bulb-a"></span>
+            <span class="bulb bulb-c"></span>
+          </div>
+        </header>
+
+        <!-- S.A.S.S.-9000 SENTIENT ARCADE AI DOT-MATRIX TICKER -->
+        <section class="sass-bar" aria-label="Arcade AI Commentary">
+          <div class="sass-avatar-box">
+            <span id="sass-face" class="sass-face" aria-hidden="true">&#x1F60F;</span>
+            <span class="sass-id">S.A.S.S.</span>
+          </div>
+          <div class="sass-display">
+            <p id="sass-text" class="sass-text" aria-live="polite">
+              Step right up, high roller. Let&#39;s see how fast you donate 100 credits.
+            </p>
+          </div>
+        </section>
+
+        <!-- TELEMETRY HUD PODS -->
+        <section class="hud-strip" aria-label="Game Status Telemetry">
+          <!-- Pod 1: Credits -->
+          <div class="hud-pod hud-pod-credits">
+            <div class="hud-pod-header">
+              <span class="hud-label">CREDITS</span>
+              <span id="debt-badge" class="debt-badge hidden">IN DEBT</span>
+            </div>
+            <div class="led-well">
+              <span class="led-ghost" aria-hidden="true">8888</span>
+              <output id="score-display" class="led-digits led-amber" aria-live="polite">0100</output>
+            </div>
+          </div>
+
+          <!-- Pod 2: High Score & Spins -->
+          <div class="hud-pod hud-pod-stats">
+            <div class="hud-pod-header">
+              <span class="hud-label">PEAK / SPINS</span>
+              <span id="jackpot-count-tag" class="hud-mini-tag">0 JKP</span>
+            </div>
+            <div class="led-well led-well-dual">
+              <span id="highscore-display" class="led-digits led-cyan">0100</span>
+              <span class="led-slash" aria-hidden="true">/</span>
+              <span id="spins-display" class="led-digits led-dim">000</span>
+            </div>
+          </div>
+
+          <!-- Pod 3: Fever Overdrive Gauge -->
+          <div class="hud-pod hud-pod-fever">
+            <div class="hud-pod-header">
+              <span class="hud-label">FEVER 2X</span>
+              <span id="fever-status" class="hud-mini-tag">0%</span>
+            </div>
+            <div id="fever-bar" class="led-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Fever Overdrive Charge">
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+            </div>
+          </div>
+
+          <!-- Pod 4: Gremlin Modifier & Tilt Meter -->
+          <div class="hud-pod hud-pod-mod">
+            <div class="hud-pod-header">
+              <span class="hud-label">NEXT MOD</span>
+              <span id="tilt-percent" class="hud-mini-tag tilt-mini">TILT 0%</span>
+            </div>
+            <div id="mod-badge" class="mod-badge" data-mod="none">&#x1F3B0; STANDARD</div>
+            <div id="tilt-bar" class="tilt-segments" aria-label="Cabinet Tilt Danger">
+              <span class="tseg"></span>
+              <span class="tseg"></span>
+              <span class="tseg"></span>
+              <span class="tseg"></span>
+              <span class="tseg"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3D CYLINDRICAL REEL CHAMBER -->
+        <section class="reel-stage" aria-label="Slot Machine Reels">
+          <span class="screw screw-tl" aria-hidden="true"></span>
+          <span class="screw screw-tr" aria-hidden="true"></span>
+          <span class="screw screw-bl" aria-hidden="true"></span>
+          <span class="screw screw-br" aria-hidden="true"></span>
+
+          <!-- Kinetic Result & Alert Banner -->
+          <div id="stage-banner" class="stage-banner" aria-live="assertive"></div>
+
+          <div class="reel-bezel">
+            <div class="payline-indicator payline-left" aria-hidden="true">&#9654;</div>
+            <div class="payline-indicator payline-right" aria-hidden="true">&#9664;</div>
+            <div class="payline-laser" aria-hidden="true"></div>
+
+            <div class="reel-chamber">
+              <!-- Reel 1 Drum -->
+              <div class="reel-drum" data-reel-index="0">
+                <div class="reel-ghost reel-ghost-top" aria-hidden="true">&#x1F34B;</div>
+                <div id="reel-1" class="reel-symbol" aria-label="Reel 1">&#x1F352;</div>
+                <div class="reel-ghost reel-ghost-bottom" aria-hidden="true">&#x1F347;</div>
+                <div class="reel-glass" aria-hidden="true"></div>
+              </div>
+
+              <div class="reel-divider" aria-hidden="true"></div>
+
+              <!-- Reel 2 Drum -->
+              <div class="reel-drum" data-reel-index="1">
+                <div class="reel-ghost reel-ghost-top" aria-hidden="true">&#x2B50;</div>
+                <div id="reel-2" class="reel-symbol" aria-label="Reel 2">&#x1F48E;</div>
+                <div class="reel-ghost reel-ghost-bottom" aria-hidden="true">&#x1F514;</div>
+                <div class="reel-glass" aria-hidden="true"></div>
+              </div>
+
+              <div class="reel-divider" aria-hidden="true"></div>
+
+              <!-- Reel 3 Drum -->
+              <div class="reel-drum" data-reel-index="2">
+                <div class="reel-ghost reel-ghost-top" aria-hidden="true">&#x1F352;</div>
+                <div id="reel-3" class="reel-symbol" aria-label="Reel 3">7&#xFE0F;&#x20E3;</div>
+                <div class="reel-ghost reel-ghost-bottom" aria-hidden="true">&#x1F48E;</div>
+                <div class="reel-glass" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Brass-Engraved Quick Payout Strip -->
+          <div class="mini-paystrip" aria-label="Quick Payout Reference">
+            <span class="pay-chip pay-chip-gold">7&#xFE0F;&#x20E3;&times;3 <strong>+250</strong></span>
+            <span class="pay-chip pay-chip-cyan">&#x1F48E;&times;3 <strong>+175</strong></span>
+            <span class="pay-chip pay-chip-green">ANY&times;3 <strong>+100</strong></span>
+            <span class="pay-chip">COMBO <strong>+30/35</strong></span>
+            <span class="pay-chip">PAIR <strong>+10/15</strong></span>
+          </div>
+        </section>
+
+        <!-- ANGLED 3D BRUSHED-METAL ARCADE CONTROL DECK -->
+        <section class="control-deck" aria-label="Arcade Controls">
+          <div class="deck-plate">
+            <!-- Left Deck: Smack Cabinet & Coin Return -->
+            <div class="deck-left">
+              <button type="button" id="smack-btn" class="arcade-btn btn-smack" aria-label="Smack the arcade cabinet for lucky jolt or loose coins">
+                <span class="smack-cap">
+                  <span class="smack-title">&#x1F44A; SMACK</span>
+                  <span class="smack-sub">TILT RISK</span>
+                </span>
+              </button>
+
+              <button type="button" id="coin-slot-btn" class="coin-return" title="25c Coin Return">
+                <span class="coin-return-plate">25&cent;</span>
+                <span class="coin-return-slit" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Center Deck: Hero 3D Sanwa SPIN Plunger -->
+            <div class="deck-center">
+              <button type="button" id="spin-btn" class="arcade-btn btn-spin" aria-label="Spin the reels for 10 credits">
+                <span class="spin-collar" aria-hidden="true"></span>
+                <span class="spin-cap">
+                  <span class="spin-gloss" aria-hidden="true"></span>
+                  <span class="spin-label">SPIN</span>
+                  <span class="spin-cost">-10 CREDITS</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Right Deck: Tactile Hardware Rocker Switches -->
+            <div class="deck-right">
+              <button type="button" id="paytable-btn" class="switch-btn is-amber" aria-label="Open paytable and achievements">
+                <span class="switch-led" aria-hidden="true"></span>
+                <span class="switch-icon" aria-hidden="true">&#x1F4CB;</span>
+                <span class="switch-label">INFO</span>
+              </button>
+
+              <button type="button" id="crt-btn" class="switch-btn" aria-pressed="false" aria-label="Toggle CRT scanlines">
+                <span class="switch-led" aria-hidden="true"></span>
+                <span class="switch-icon" aria-hidden="true">&#x1F4FA;</span>
+                <span class="switch-label">CRT</span>
+              </button>
+
+              <button type="button" id="sfx-btn" class="switch-btn is-active" aria-pressed="true" aria-label="Toggle sound effects">
+                <span class="switch-led" aria-hidden="true"></span>
+                <span class="switch-icon" aria-hidden="true">&#x1F50A;</span>
+                <span class="switch-label">SFX</span>
+              </button>
+            </div>
+          </div>
+
+          <footer class="cabinet-footer">
+            <span class="hotkey-bar">[SPACE] SPIN &bull; [T] SMACK &bull; [C] CRT &bull; [M] SFX &bull; [P] INFO</span>
+            <span id="lucky-jolt-pill" class="jolt-pill hidden">&#9889; LUCKY JOLT PRIMED</span>
+          </footer>
+        </section>
+      </section>
+
+      <!-- EXTERNAL 3D CHROME PULL LEVER (RIGHT FLANK) -->
+      <button type="button" id="pull-lever" class="pull-lever" aria-label="Pull mechanical arcade lever to spin">
+        <span class="lever-mount" aria-hidden="true">
+          <span class="lever-slot"></span>
+        </span>
+        <span class="lever-arm" aria-hidden="true">
+          <span class="lever-shaft"></span>
+          <span class="lever-ball"></span>
+        </span>
+      </button>
+    </div>
+  </main>
+
+  <!-- MODAL 1: EMERGENCY BANKRUPTCY BAILOUT -->
+  <div id="bailout-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bailout-title">
+    <div class="modal-card modal-danger">
+      <div class="modal-hazard-bar" aria-hidden="true"></div>
+
+      <!-- Bailout Choice View -->
+      <div id="bailout-choices" class="bailout-view">
+        <div class="modal-kicker">&#x1F6A8; ZERO CREDITS &bull; GAME OVER &#x1F6A8;</div>
+        <h2 id="bailout-title" class="modal-title">FINANCIAL RUIN DETECTED</h2>
+        <p id="bailout-roast" class="modal-subtitle">
+          Congratulations. You have successfully converted 100 credits into pure regret. Choose your bailout:
+        </p>
+
+        <div class="bailout-grid">
+          <button type="button" id="bailout-couch-btn" class="bailout-option option-couch">
+            <span class="option-emoji" aria-hidden="true">&#x1F6CB;&#xFE0F;</span>
+            <span class="option-body">
+              <strong class="option-name">Shake the Couch Cushions</strong>
+              <span class="option-desc">5-second frantic click mini-game! Shake out lost arcade quarters, lint &amp; stale pizza for 50&ndash;150+ credits.</span>
+            </span>
+          </button>
+
+          <button type="button" id="bailout-loan-btn" class="bailout-option option-loan">
+            <span class="option-emoji" aria-hidden="true">&#x1F4DC;</span>
+            <span class="option-body">
+              <strong class="option-name">Sign Shady Luigi&#39;s Loan Waiver</strong>
+              <span class="option-desc">Instant +100 credits. Zero collateral! Only 999% emotional APR and a permanent shame badge until you reach 200.</span>
+            </span>
+          </button>
+
+          <button type="button" id="bailout-quarter-btn" class="bailout-option option-quarter">
+            <span class="option-emoji" aria-hidden="true">&#x1F504;</span>
+            <span class="option-body">
+              <strong class="option-name">Insert Fresh Quarter</strong>
+              <span class="option-desc">Clean reset back to 100 credits. Clears debt &amp; tilt. Dignity not included.</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Couch Cushion Mini-Game View -->
+      <div id="couch-game" class="bailout-view hidden">
+        <div class="modal-kicker">&#x1F6CB;&#xFE0F; EMERGENCY ARCHAEOLOGY MINI-GAME &#x1F6CB;&#xFE0F;</div>
+        <h2 class="modal-title">SHAKE THAT SOFA!</h2>
+        <div class="couch-hud">
+          <div class="couch-stat">
+            <span class="couch-stat-label">TIME LEFT</span>
+            <span id="couch-timer" class="couch-stat-val">5.0s</span>
+          </div>
+          <div class="couch-stat">
+            <span class="couch-stat-label">LOOT FOUND</span>
+            <span id="couch-loot" class="couch-stat-val couch-gold">+0</span>
+          </div>
+        </div>
+
+        <button type="button" id="couch-btn" class="couch-btn" aria-label="Click rapidly to shake the couch for coins">
+          <span class="sofa-visual" aria-hidden="true">
+            <span class="sofa-back"></span>
+            <span class="sofa-cushions">
+              <span class="sofa-cushion"></span>
+              <span class="sofa-cushion"></span>
+            </span>
+            <span class="sofa-emoji">&#x1F6CB;&#xFE0F;</span>
+          </span>
+          <span class="couch-cta">CLICK / MASH SPACE RAPIDLY!</span>
+        </button>
+
+        <p id="couch-feed" class="couch-feed">Start mashing to dislodge forgotten pocket change!</p>
+      </div>
+
+      <!-- Shady Luigi Loan Stamp View -->
+      <div id="luigi-view" class="bailout-view hidden">
+        <div class="modal-kicker">&#x1F4DC; LUIGI&#39;S TOTALLY LEGITIMATE LENDING LLC &#x1F4DC;</div>
+        <div class="luigi-contract">
+          <p class="contract-line">BORROWER HEREBY SURRENDERS: (1) Dignity, (2) Firstborn High Score, and (3) Remaining Luck.</p>
+          <p class="contract-line">DISBURSEMENT: <strong>+100 ARCADE CREDITS</strong></p>
+          <div id="luigi-stamp" class="luigi-stamp">APPROVED!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PAYTABLE, CHAOS MANUAL & ACHIEVEMENTS -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="modal-card modal-info">
+      <div class="info-header">
+        <div>
+          <div class="modal-kicker">OPERATOR&#39;S MANUAL &bull; DX-9000</div>
+          <h2 id="info-title" class="modal-title">PAYTABLE &amp; HALL OF SHAME</h2>
+        </div>
+        <button type="button" id="close-info-btn" class="close-btn" aria-label="Close manual">&times;</button>
+      </div>
+
+      <div class="info-scroll">
+        <section class="info-section">
+          <h3 class="info-heading">&#x1F3C6; Payout Matrix <span class="heading-note">(Doubled during 2x FEVER!)</span></h3>
+          <div class="paytable-grid">
+            <div class="pt-row pt-legend"><span>7&#xFE0F;&#x20E3; 7&#xFE0F;&#x20E3; 7&#xFE0F;&#x20E3;</span><span>Ultimate Legend Jackpot</span><strong>+250</strong></div>
+            <div class="pt-row pt-diamond"><span>&#x1F48E; &#x1F48E; &#x1F48E;</span><span>Diamond Heist Jackpot</span><strong>+175</strong></div>
+            <div class="pt-row pt-jackpot"><span>ANY 3 MATCH</span><span>Classic 3-Reel Jackpot</span><strong>+100</strong></div>
+            <div class="pt-row pt-cursed"><span>&#x1F480; &#x1F480; &#x1F480;</span><span>Task Failed Successfully</span><strong>+100</strong></div>
+            <div class="pt-row"><span>&#x1F514; + &#x1F48E; + &#x2B50;</span><span>Secret Combo: Bling Ring</span><strong>+35</strong></div>
+            <div class="pt-row"><span>&#x1F352; + &#x1F34B; + &#x1F347;</span><span>Secret Combo: Fruit Salad</span><strong>+30</strong></div>
+            <div class="pt-row"><span>2&times; PREMIUM</span><span>Shiny Pair (7&#xFE0F;&#x20E3; &#x1F48E; &#x2B50; &#x1F514;)</span><strong>+15</strong></div>
+            <div class="pt-row"><span>2&times; STANDARD</span><span>Diet Jackpot (Any Other Pair)</span><strong>+10</strong></div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="info-heading">&#x1F3B2; Chaotic Gremlin Modifiers &amp; Hardware</h3>
+          <ul class="chaos-list">
+            <li><strong>&#x1F336;&#xFE0F; Spicy Spin:</strong> Every chili pepper anywhere on the reels awards +15 Hot Sauce Cash.</li>
+            <li><strong>&#x1F921; Circus Spin:</strong> Total losses trigger a loud clown honk &amp; +5 Participation Nose refund.</li>
+            <li><strong>&#x1F9F2; Magnetic Reels:</strong> Supercharged odds pull matching symbols together.</li>
+            <li><strong>&#x1F47B; Cursed Glitch:</strong> Haunted glitch filter! Win anything while cursed for a +50 Exorcism Bonus.</li>
+            <li><strong>&#x1F44A; Smack Cabinet:</strong> Risky percussive maintenance! Can drop +5 loose change or prime a Lucky Jolt, but 100% TILT locks the machine!</li>
+          </ul>
+        </section>
+
+        <section class="info-section">
+          <h3 class="info-heading">&#x1F396;&#xFE0F; Hall of Shame &amp; Glory</h3>
+          <div id="lifetime-stats" class="lifetime-stats"></div>
+          <div id="achievements-grid" class="achievements-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
