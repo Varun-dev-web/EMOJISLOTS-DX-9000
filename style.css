@@ -2527,3 +2527,15 @@ body[data-crt="on"] .arcade-cabinet {
     grid-template-columns: 1fr;
   }
 }
+
+/* Let players who request reduced motion enjoy the cabinet without the chaos. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
