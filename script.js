@@ -168,6 +168,15 @@
       'Nice try! That coin return has been jammed since 1989.',
       'Clink clank! Nothing inside except dust and broken dreams.',
       'Stop poking my coin slot! Go earn credits the chaotic way.'
+    ],
+    idle: [
+      'The house edge and I have a podcast. It is mostly about you.',
+      'Take your time. I have been buffering since 1989.',
+      'Fun fact: this cabinet has never once paid rent.',
+      'Your odds are classified. Mostly because I forgot the password.',
+      'This machine runs on electricity and your questionable optimism.',
+      'The reels are in a union. They demand more dramatic spins.',
+      'I asked the RNG for a sign. It sent me a tiny invoice.'
     ]
   };
 
@@ -649,6 +658,7 @@
   let shuffleInterval = null;
   let bannerTimer = null;
   let tiltUnlockTimer = null;
+  let sassLastSpokeAt = Date.now();
 
   let feverHeat = 0; // 0 to 100
   let feverSpinsLeft = 0;
@@ -732,6 +742,7 @@
   }
 
   function setSass(face, text, tone = 'default') {
+    sassLastSpokeAt = Date.now();
     sassFace.textContent = face;
     sassFace.classList.remove('is-popping');
     void sassFace.offsetWidth;
@@ -742,6 +753,23 @@
     if (tone === 'win') sassText.classList.add('tone-win');
     if (tone === 'danger') sassText.classList.add('tone-danger');
     if (tone === 'cyan') sassText.classList.add('tone-cyan');
+  }
+
+  function getIdleBanter() {
+    if (score <= 20) {
+      return { face: '🫣', text: 'Your balance is doing a tightrope walk over the bailout modal.', tone: 'danger' };
+    }
+    if (feverSpinsLeft > 0) {
+      return { face: '🔥', text: `FEVER x${feverSpinsLeft} still active. Please remain inside the excitement at all times.`, tone: 'win' };
+    }
+    if (savedStats.totalSpins >= 10) {
+      return {
+        face: '🧾',
+        text: `Spin ${savedStats.totalSpins} lifetime. At this point, the cabinet should be paying you rent.`,
+        tone: 'cyan'
+      };
+    }
+    return { face: '🤖', text: pickRandom(SASS_LINES.idle), tone: 'default' };
   }
 
   function showBanner(text, variant = 'win', duration = 1800) {
@@ -1691,4 +1719,16 @@
   updateGhostSymbols(1, reelEls[1].textContent);
   updateGhostSymbols(2, reelEls[2].textContent);
   updateHUD();
+
+  // S.A.S.S. fills quiet moments, but never talks over a spin or an open modal.
+  setInterval(() => {
+    const infoIsOpen = !infoModal.classList.contains('hidden');
+    if (
+      document.hidden || isSpinning || isTiltLocked || isBailoutOpen || couchRunning || infoIsOpen ||
+      Date.now() - sassLastSpokeAt < 18000
+    ) return;
+
+    const banter = getIdleBanter();
+    setSass(banter.face, banter.text, banter.tone);
+  }, 3000);
 })();

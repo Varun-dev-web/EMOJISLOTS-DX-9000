@@ -4,7 +4,7 @@
 
 ---
 
-## 🏗️ Engineering Architecture (Strict 3-File Runtime Standard)
+## 🏗️ Engineering Architecture (Same Four-File Project Structure)
 
 ```text
 EmojiSlots-DX9000/
@@ -37,7 +37,7 @@ EmojiSlots-DX9000/
 
 ---
 
-## 🤪 8 Comedic Arcade Mechanics
+## 🤪 9 Comedic Arcade Mechanics
 
 1. **🤖 S.A.S.S.-9000 Sentient AI Ticker:** Sarcastic dot-matrix AI with reactive facial expressions that roasts losing streaks, impatient button mashing, near-misses, smacks, and lucky jackpots.
 2. **👊 Smack the Cabinet & TILT Lockout:** Physically whack the machine for a chance to knock loose a `+5` coin or prime a **⚡ Lucky Jolt**—but push the TILT meter to `100%` and trigger a 4-second red alarm lockout!
@@ -54,6 +54,9 @@ EmojiSlots-DX9000/
    - **📜 Shady Luigi's Loan Waiver:** Instant `+100` credits with an animated slamming `APPROVED!` stamp and an `IN DEBT` badge (cleared upon reaching `200` credits).
    - **🔄 Insert Fresh Quarter:** Clean restart to `100` credits.
 8. **🎖️ Hall of Shame & Glory Achievements:** 8 unlockable toast achievements plus persistent `localStorage` lifetime stats (High Score, Total Spins, Jackpots, Smacks).
+9. **🗣️ Idle Cabinet Banter:** If left alone, S.A.S.S. pipes up with context-aware jokes about your balance, active Fever spins, or lifetime spin count—then politely shuts up during gameplay and menus.
+
+The project remains exactly four files: `index.html`, `style.css`, `script.js`, and `README.md`. The cabinet also respects the operating system's reduced-motion preference.
 
 ---
 
